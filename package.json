@@ -24,7 +24,9 @@
     "server": "./server.ts",
     "app": "./app.tsx"
   },
-  "bbMarketplace": {},
+  "bbMarketplace": {
+    "category": "file-viewers-and-editors"
+  },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",
     "react": "^19.0.0",
