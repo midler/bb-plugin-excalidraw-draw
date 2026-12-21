@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-excalidraw-draw",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Excalidraw editor for .excalidraw files, plus agent tools that draw and revise diagrams",
   "license": "MIT",
   "repository": {
@@ -25,7 +25,10 @@
     "app": "./app.tsx"
   },
   "bbMarketplace": {
-    "category": "file-viewers-and-editors"
+    "category": "file-viewers-and-editors",
+    "screenshots": [
+      "./screenshots/editor.png"
+    ]
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",
