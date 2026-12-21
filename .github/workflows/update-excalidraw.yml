@@ -1,0 +1,62 @@
+name: Update Excalidraw
+
+on:
+  schedule:
+    # Daily check for a new @excalidraw/excalidraw release
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-excalidraw
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Resolve the latest @excalidraw/excalidraw
+        id: latest
+        run: echo "version=$(npm view @excalidraw/excalidraw version)" >> "$GITHUB_OUTPUT"
+
+      - name: Compare with the pinned version
+        id: check
+        run: |
+          CUR=$(node -p "require('./package.json').dependencies['@excalidraw/excalidraw']")
+          WANT="^${{ steps.latest.outputs.version }}"
+          echo "pinned=$CUR"
+          echo "latest=$WANT"
+          if [ "$CUR" = "$WANT" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bump the dependency, typecheck and release
+        if: steps.check.outputs.changed == 'true'
+        env:
+          LATEST: ${{ steps.latest.outputs.version }}
+        run: |
+          npm pkg set "dependencies.@excalidraw/excalidraw=^$LATEST"
+          npm install --no-audit --no-fund
+          npx tsc --noEmit
+          NEW=$(npm version patch --no-git-tag-version)
+          while git rev-parse -q --verify "refs/tags/$NEW" >/dev/null; do NEW=$(npm version patch --no-git-tag-version); done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Update @excalidraw/excalidraw to $LATEST, release $NEW"
+          git tag "$NEW"
+          git push origin HEAD "$NEW"
